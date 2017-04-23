@@ -1,4 +1,5 @@
 # Setup Raspberry Pi 3
+This setup guide assumes you are working with Linux or MacOs on your desktop computer.
 
 ## Create SD card with Raspbian operation system
 - Download Raspbian **Jessie** or **Jessie-Lite** image from [raspberrypi.org](https://raspberrypi.org/downloads)
@@ -10,23 +11,35 @@
   - Etcher does that automatically
 - copy an empty file to the mounted **boot** partition. The file must be named **ssh** (without extension)
 - enter the micro-SD card into the Raspberry Pi
-
-## First start of the Raspberry Pi
 - Connect the Raspberry Pi to your ethernet network
 - boot up your Raspberry Pi
 
-```
+## Setup login to Raspberry Pi with RSA key instead of password
+
+### Create a RSA key-pair
+If you haven't done already, create a key pair **id_rsa** / **id_rsa.pub** in the .ssh folder of your home folder. This is done using the following command:
 
 ```
+ssh-keygen -t rsa
+```
 
-- anmelden mit ssh
-    - evtl. public ssh key auf den pi kopieren
-        - ssh-copy-id -i ~/.ssh/id_rsa.pub pi@my.ip.address
-            - evtl .mit option .o <ssh -o options> vor dem hostnamen
-                - ssh -o StrictHostKeyChecking=no pi@10.0.0.189
-        - wenn ssh-copy nicht installiert:
-            - 
-            - cat ~/.ssh/id_rsa.pub | ssh -o StrictHostKeyChecking=no pi@10.0.0.189 mkdir .shh && ’umask 0077; cat >>.ssh/authorized_keys'
+The benefit is, that you don't have to enter the password every time you connect to your Paspberry Pi.
+
+If you specify a filename for the key files using **-f** the files are written to the current directory and you have to move the file to the **.ssh** folder yourself. If you specify a passphrase (you are asked for one), this passphrase must be entered before your operating system can access your private key.
+
+## Copy the public key to the Raspberry Pi
+
+Using the following command you can install the public key in the **.ssh**-folder of the default user **pi**.
+To install the public key, you have to enter the password for the user **pi*. The initial password for the user **pi** is **raspbian**.
+
+```
+cat ~/.ssh/id_rsa.pub | ssh -o StrictHostKeyChecking=no pi@<ip-of-RaspberryPi> mkdir .shh && ’umask 0077; cat >>.ssh/authorized_keys'
+```
+
+
+
+```
+```
 
 - anmelden mit: pi@<hostname> password:raspberry 
     - (Achtung bei physischer Tastatur (kein ssh): englische Tastatur! -> z ist y)
