@@ -85,6 +85,6 @@ sudo ifdown wlan0 && sudo ifup wlan0
 
 - Get newest updates for Raspbian:
 ```
-    - sudo apt-get -y update
-    - sudo apt-get -y upgrade
+    sudo apt-get -y update
+    sudo apt-get -y upgrade
 ```
