@@ -36,33 +36,55 @@ To install the public key, you have to enter the password for the user **pi*. Th
 cat ~/.ssh/id_rsa.pub | ssh -o StrictHostKeyChecking=no pi@<ip-of-RaspberryPi> mkdir .shh && ’umask 0077; cat >>.ssh/authorized_keys'
 ```
 
+## Initial configuration of the Raspberry Pi
 
-
+Login to Raspberry Pi
 ```
+ssh pi@<ip-of-RaspberryPi>
 ```
 
-- anmelden mit: pi@<hostname> password:raspberry 
-    - (Achtung bei physischer Tastatur (kein ssh): englische Tastatur! -> z ist y)
-    - Grundkonfiguration mit sudo raspi-config
-        - 1. Password ändern
-        - 2. Hostnamen anpassen
-        - 3: BootOptions: B1: Desktop / CLI
-        - 4:I1 - I3:  Tastatur auf deutsch umstellen
-            - locale: de_DE.UTF-8
-        - 
+If you want to ignore warnings about conflicts with your known_hosts file, use this command
+```
+ssh -o StrictHostKeyChecking=no pi@<ip-of-RaspberryPi>
+```
 
-- WLAN konfigurieren
-    - sudo nano /etc/wpa_supplicant/wpa_supplicant.conf
-    - - country=DE setzen (statt =GB)
-    - hinzufügen:
-        - network={     ssid=“SiBa“     psk=“GcfFcAB7vcMn“     key_mgmt=WPA-PSK
-    - Energiesparmodus deaktivieren, damit sich der Pi nicht vom WLAN trennt
-        - sudo nano /etc/network/interfaces
-        - am Ende einfügen (bei Test nicht gemacht):
-            - pre-up iw dev wlan0 set power_save off post-down iw dev wlan0 set power_save on
-    - Netzwerk Interface wlan0 neu starten:
-        - sudo ifdown wlan0 && sudo ifup wlan0
+Start the configuration
+```
+sudo raspi-config
+```
+and change the following settings:
+1. Change Password for the user **pi**
+2. Modify hostname of your Pi
+3. Set boot-options: B1: Desktop / CLI
+4. Change locale: I1 - I3:  adjust keyboard (example: de_DE.UTF-8), timezone and country for wlan
 
-- System mit den neuesten Updates versorgen
+Exit the config tool with the option to reboot the Raspberry Pi
+
+## WLAN configuration
+
+Login to Raspberry Pi
+```
+ssh pi@<ip-of-RaspberryPi>
+```
+
+- sudo nano /etc/wpa_supplicant/wpa_supplicant.conf
+  - set **country** to the country you are in
+  - add: 
+```
+ network={ 
+     ssid="<wlan>"
+     psk="<wlan password>" 
+     key_mgmt=WPA-PSK
+ }
+```
+
+- Restart the network interface
+```
+sudo ifdown wlan0 && sudo ifup wlan0
+```
+
+- Get newest updates for Raspbian:
+```
     - sudo apt-get -y update
     - sudo apt-get -y upgrade
+```
